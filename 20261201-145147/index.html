@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 숏드라마 시장 현황 대시보드</title>
+<style>
+  :root{
+    --bg:#f5f6f7;
+    --card:#ffffff;
+    --line:#e3e6ea;
+    --text:#1c2430;
+    --sub:#5b6675;
+    --mute:#8a94a3;
+    --accent:#0f766e;
+    --accent-soft:#e6f2f1;
+    --slate:#475569;
+    --light:#14b8a6;
+    --track:#eceff2;
+    --warn-bg:#fff7e6;
+    --warn-line:#f0d9a6;
+    --warn-text:#7a5a12;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+  h1{font-size:24px;line-height:1.3;margin:0 0 4px;letter-spacing:-0.02em}
+  .lead{margin:0;color:var(--sub);font-size:14px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--sub)}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-text)}
+  .badge.user{border-color:#b9dcd8;background:var(--accent-soft);color:var(--accent)}
+  .notice{border:1px solid var(--warn-line);background:var(--warn-bg);color:var(--warn-text);border-radius:10px;padding:12px 14px;font-size:13.5px;margin-bottom:20px}
+  .notice.user{border-color:#b9dcd8;background:var(--accent-soft);color:#0b5a54}
+  .notice strong{font-weight:700}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:18px}
+  .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .ctrl-label{font-size:13px;color:var(--sub);font-weight:600}
+  .seg{display:inline-flex;flex-wrap:wrap;background:#e9ecef;border-radius:9px;padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--sub);padding:6px 13px;border-radius:7px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .seg button:focus-visible,.btn:focus-visible,.link-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  section{margin-bottom:26px}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 10px}
+  h2{font-size:17px;margin:0;letter-spacing:-0.01em}
+  .sec-note{font-size:12.5px;color:var(--mute)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid1{display:grid;grid-template-columns:1fr;gap:14px}
+
+  /* 지역 카드 */
+  .region{position:relative;transition:border-color .15s}
+  .region.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .region-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .region-name{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+  .link-btn{border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;color:var(--sub);border-radius:7px;padding:4px 10px;cursor:pointer}
+  .region.on .link-btn{border-color:var(--accent);color:var(--accent);font-weight:600}
+  .big{font-size:30px;font-weight:800;letter-spacing:-0.03em;line-height:1.15}
+  .big small{font-size:14px;font-weight:600;color:var(--sub);margin-left:4px;letter-spacing:0}
+  .big-label{font-size:12.5px;color:var(--mute);margin-bottom:2px}
+  .yoy{font-size:13px;margin-top:4px;color:var(--sub)}
+  .yoy b{color:var(--accent)}
+  .yoy b.down{color:#b4532a}
+  .mini{margin:12px 0 10px}
+  .mini svg{display:block;width:100%;height:auto}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+  .kv .k{font-size:12px;color:var(--mute)}
+  .kv .v{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+  .kv .v small{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+  .progress{height:6px;background:var(--track);border-radius:3px;overflow:hidden;margin-top:5px}
+  .progress i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .share-line{font-size:12.5px;color:var(--sub);margin-top:10px}
+
+  /* 비교 */
+  h3{font-size:14.5px;margin:0 0 2px}
+  .card-note{font-size:12.5px;color:var(--mute);margin:0 0 12px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend svg{flex:none}
+  .legend b{color:var(--text)}
+  .chart svg{display:block;width:100%;height:auto}
+  .bar-row{display:grid;grid-template-columns:58px 1fr 64px;align-items:center;gap:10px;margin:10px 0}
+  .bar-row .lbl{font-size:13px;color:var(--sub)}
+  .bar-row .val{font-size:13.5px;font-weight:700;text-align:right;white-space:nowrap}
+  .track{height:14px;background:var(--track);border-radius:4px;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+  .track i.gray{background:#aab3bf}
+  .delta{font-size:12px;color:var(--mute);margin:-4px 0 6px 68px}
+  .cost-group{padding:10px 0;border-top:1px solid var(--line)}
+  .cost-group:first-of-type{border-top:0;padding-top:0}
+  .cost-title{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;margin-bottom:2px}
+  .cost-title span{font-size:12.5px;font-weight:600;color:var(--accent)}
+  .cost-group .bar-row{margin:6px 0}
+
+  /* 상세 */
+  .detail-card h3{display:flex;align-items:center;gap:8px;font-size:15.5px;margin-bottom:12px}
+  .blocks{display:grid;grid-template-columns:1fr;gap:18px}
+  .single .blocks{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .block h4{font-size:13px;margin:0 0 8px;color:var(--sub);font-weight:700}
+  .stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--track)}
+  .stack i{display:block;height:100%}
+  .glist{list-style:none;margin:10px 0 0;padding:0;font-size:13px}
+  .glist li{display:flex;align-items:center;gap:8px;padding:3px 0;color:var(--sub)}
+  .glist li b{margin-left:auto;color:var(--text)}
+  .sw{width:10px;height:10px;border-radius:2px;flex:none}
+  .pf .bar-row{grid-template-columns:minmax(72px,34%) 1fr 44px;margin:7px 0}
+  .pf .track{height:10px}
+  .checks{margin:0;padding-left:18px;font-size:13.5px;color:var(--text)}
+  .checks li{margin:5px 0}
+  .empty{font-size:13px;color:var(--mute)}
+
+  /* 편집 */
+  details.edit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  details.edit summary{cursor:pointer;font-weight:700;font-size:15px}
+  details.edit p{font-size:13px;color:var(--sub);margin:10px 0}
+  textarea{width:100%;min-height:280px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical;color:var(--text);background:#fbfbfc}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:13.5px;font-weight:600;border-radius:8px;padding:8px 16px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--sub);border-color:var(--line)}
+  .msg{font-size:13px;color:var(--sub)}
+  .msg.err{color:#b4532a}
+  footer{font-size:12.5px;color:var(--mute);margin-top:24px}
+
+  @media (max-width:900px){
+    .grid3{grid-template-columns:1fr}
+    .single .blocks{grid-template-columns:1fr;gap:18px}
+  }
+  @media (max-width:480px){
+    .wrap{padding:20px 14px 44px}
+    h1{font-size:20px}
+    .big{font-size:26px}
+    .card{padding:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>AI 숏드라마 시장 현황</h1>
+      <p class="lead">전세계 · 중국 · 한국을 한 화면에서 비교합니다.</p>
+    </div>
+    <div class="meta">
+      <span id="asOf"></span>
+      <span class="badge" id="badge">예시 데이터</span>
+    </div>
+  </header>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="controls">
+    <div class="ctrl">
+      <span class="ctrl-label">연도</span>
+      <div class="seg" id="yearSeg" role="group" aria-label="연도 선택"></div>
+    </div>
+    <div class="ctrl">
+      <span class="ctrl-label">상세 범위</span>
+      <div class="seg" id="focusSeg" role="group" aria-label="상세 보기 범위"></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="sec-region">
+    <div class="sec-head">
+      <h2 id="sec-region">지역별 요약</h2>
+      <span class="sec-note" id="regionNote"></span>
+    </div>
+    <div class="grid3" id="regionCards"></div>
+  </section>
+
+  <section aria-labelledby="sec-compare">
+    <div class="sec-head">
+      <h2 id="sec-compare">세 지역 비교</h2>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <h3>시장 규모 성장 지수</h3>
+        <p class="card-note" id="indexNote"></p>
+        <div class="legend" id="indexLegend"></div>
+        <div class="chart" id="indexChart"></div>
+      </div>
+      <div class="card">
+        <h3>AI 제작 비중</h3>
+        <p class="card-note" id="aiNote"></p>
+        <div id="aiBars"></div>
+      </div>
+      <div class="card">
+        <h3>편당 제작비: 기존 대 AI 활용</h3>
+        <p class="card-note" id="costNote"></p>
+        <div id="costBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sec-detail">
+    <div class="sec-head">
+      <h2 id="sec-detail">지역 상세</h2>
+      <span class="sec-note">장르 구성 · 플랫폼 점유 · 확인할 항목 (연도 선택과 무관)</span>
+    </div>
+    <div id="detail"></div>
+  </section>
+
+  <section aria-label="데이터 편집">
+    <details class="edit" id="editBox">
+      <summary>데이터 편집</summary>
+      <p>아래 JSON의 수치와 이름을 확인된 자료로 바꾼 뒤 「적용」을 누르면 대시보드에 반영됩니다. 브라우저가 허용하면 이 기기에 저장됩니다. 배열(marketSize · aiShare · mau)의 길이는 years와 같아야 합니다.</p>
+      <textarea id="jsonArea" spellcheck="false" aria-label="대시보드 데이터 JSON"></textarea>
+      <div class="btns">
+        <button class="btn" id="applyBtn" type="button">적용</button>
+        <button class="btn ghost" id="resetBtn" type="button">예시 데이터로 되돌리기</button>
+        <span class="msg" id="editMsg" role="status"></span>
+      </div>
+    </details>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ───────── 예시 데이터 (실제 통계 아님) ───────── */
+  var SAMPLE = {
+    asOf: "2026-12-01",
+    sizeUnit: "억 달러",
+    mauUnit: "백만 명",
+    costUnit: "만 달러",
+    years: [2023, 2024, 2025, 2026],
+    regions: {
+      global: {
+        marketSize: [60, 95, 140, 190],
+        aiShare: [2, 6, 14, 26],
+        mau: [300, 450, 620, 800],
+        cost: { traditional: 18, ai: 5 },
+        genres: [
+          { name: "로맨스", value: 34 },
+          { name: "복수·반전", value: 22 },
+          { name: "판타지", value: 18 },
+          { name: "스릴러", value: 12 },
+          { name: "기타", value: 14 }
+        ],
+        platforms: [
+          { name: "플랫폼 A (예시)", share: 28 },
+          { name: "플랫폼 B (예시)", share: 21 },
+          { name: "플랫폼 C (예시)", share: 14 },
+          { name: "플랫폼 D (예시)", share: 9 },
+          { name: "기타", share: 28 }
+        ],
+        checkpoints: [
+          "앱 내 결제와 광고 수익의 비중 변화",
+          "더빙·자막 등 현지화 자동화 수준",
+          "앱 마켓의 AI 생성 콘텐츠 표시 정책"
+        ]
+      },
+      china: {
+        marketSize: [45, 70, 98, 128],
+        aiShare: [3, 9, 21, 36],
+        mau: [220, 320, 420, 520],
+        cost: { traditional: 8, ai: 2 },
+        genres: [
+          { name: "복수·반전", value: 30 },
+          { name: "로맨스", value: 26 },
+          { name: "판타지·무협", value: 24 },
+          { name: "가족·일상", value: 10 },
+          { name: "기타", value: 10 }
+        ],
+        platforms: [
+          { name: "플랫폼 가 (예시)", share: 35 },
+          { name: "플랫폼 나 (예시)", share: 24 },
+          { name: "플랫폼 다 (예시)", share: 16 },
+          { name: "기타", share: 25 }
+        ],
+        checkpoints: [
+          "숏드라마 심의·등록 제도의 적용 범위",
+          "AI 생성물 표시(라벨링) 규정 동향",
+          "무료·광고 기반 모델로의 이동 여부",
+          "해외 진출 플랫폼의 매출 비중"
+        ]
+      },
+      korea: {
+        marketSize: [0.4, 1.1, 2.3, 3.8],
+        aiShare: [1, 3, 8, 17],
+        mau: [1.2, 2.8, 4.5, 6.3],
+        cost: { traditional: 14, ai: 4 },
+        genres: [
+          { name: "로맨스", value: 38 },
+          { name: "스릴러", value: 20 },
+          { name: "복수·반전", value: 16 },
+          { name: "판타지", value: 12 },
+          { name: "기타", value: 14 }
+        ],
+        platforms: [
+          { name: "플랫폼 ㄱ (예시)", share: 30 },
+          { name: "플랫폼 ㄴ (예시)", share: 22 },
+          { name: "플랫폼 ㄷ (예시)", share: 15 },
+          { name: "기타", share: 33 }
+        ],
+        checkpoints: [
+          "웹툰·웹소설 IP의 숏드라마 전환 사례",
+          "AI 제작 지원 사업·펀드 규모",
+          "국내 플랫폼과 해외 플랫폼의 이용자 비중",
+          "배우 초상·음성 활용 관련 가이드라인"
+        ]
+      }
+    }
+  };
+
+  var ORDER = ['global', 'china', 'korea'];
+  var META = {
+    global: { name: '전세계', color: '#475569', dash: '' },
+    china:  { name: '중국',   color: '#0f766e', dash: '' },
+    korea:  { name: '한국',   color: '#14b8a6', dash: '5 4' }
+  };
+  var STORE_KEY = 'ai-shortdrama-dashboard-v1';
+
+  /* ───────── 저장소 (못 써도 화면은 뜨게) ───────── */
+  function loadStored(){
+    try{
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if(!raw) return null;
+      var d = JSON.parse(raw);
+      return validate(d) ? null : d;
+    }catch(e){ return null; }
+  }
+  function saveStored(d){
+    try{ window.localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true; }
+    catch(e){ return false; }
+  }
+  function clearStored(){
+    try{ window.localStorage.removeItem(STORE_KEY); }catch(e){}
+  }
+
+  /* ───────── 유틸 ───────── */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function fmt(n, d){
+    if(typeof n !== 'number' || !isFinite(n)) return '–';
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 1 : d });
+  }
+  function isNum(x){ return typeof x === 'number' && isFinite(x); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function niceMax(v){
+    if(!(v > 0)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    var n = v / p;
+    var m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+    return m * p;
+  }
+
+  function validate(d){
+    if(!d || typeof d !== 'object') return '데이터가 객체 형태가 아닙니다.';
+    if(!Array.isArray(d.years) || !d.years.length) return '"years" 배열이 필요합니다.';
+    var n = d.years.length;
+    if(!d.regions) return '"regions" 항목이 필요합니다.';
+    for(var i = 0; i < ORDER.length; i++){
+      var k = ORDER[i], r = d.regions[k];
+      if(!r) return 'regions.' + k + ' 항목이 없습니다.';
+      var fields = ['marketSize', 'aiShare', 'mau'];
+      for(var j = 0; j < fields.length; j++){
+        var f = fields[j];
+        if(!Array.isArray(r[f]) || r[f].length !== n || !r[f].every(isNum))
+          return 'regions.' + k + '.' + f + ' 는 years와 길이가 같은 숫자 배열이어야 합니다.';
+      }
+      if(!r.cost || !isNum(r.cost.traditional) || !isNum(r.cost.ai))
+        return 'regions.' + k + '.cost 에 traditional, ai 숫자가 필요합니다.';
+      if(!Array.isArray(r.genres) || !r.genres.every(function(g){ return g && isNum(g.value); }))
+        return 'regions.' + k + '.genres 는 {name, value} 배열이어야 합니다.';
+      if(!Array.isArray(r.platforms) || !r.platforms.every(function(p){ return p && isNum(p.share); }))
+        return 'regions.' + k + '.platforms 는 {name, share} 배열이어야 합니다.';
+      if(r.checkpoints != null && !Array.isArray(r.checkpoints))
+        return 'regions.' + k + '.checkpoints 는 배열이어야 합니다.';
+    }
+    return '';
+  }
+
+  /* ───────── 상태 ───────── */
+  var stored = loadStored();
+  var data = stored || clone(SAMPLE);
+  var isSample = !stored;
+  var state = { yi: data.years.length - 1, focus: 'all' };
+
+  /* ───────── 렌더 ───────── */
+  function renderHeader(){
+    $('asOf').textContent = '기준일 ' + (data.asOf || '–');
+    var badge = $('badge'), notice = $('notice');
+    if(isSample){
+      badge.textContent = '예시 데이터';
+      badge.className = 'badge';
+      notice.className = 'notice';
+      notice.innerHTML = '<strong>이 화면의 모든 수치와 플랫폼 이름은 예시입니다.</strong> 대시보드 구성을 보여 주기 위해 넣은 값이며 실제 시장 통계가 아니므로 인용하지 마세요. 확인된 수치는 아래 「데이터 편집」에서 바꿔 넣을 수 있습니다.';
+      $('foot').textContent = '표시된 값은 예시 데이터이며 출처가 있는 통계가 아닙니다.';
+    }else{
+      badge.textContent = '직접 입력한 데이터';
+      badge.className = 'badge user';
+      notice.className = 'notice user';
+      notice.innerHTML = '<strong>직접 입력한 데이터를 표시하고 있습니다.</strong> 수치의 출처와 기준은 입력한 자료를 따릅니다. 「데이터 편집」에서 예시 데이터로 되돌릴 수 있습니다.';
+      $('foot').textContent = '표시된 값은 사용자가 직접 입력한 데이터입니다.';
+    }
+  }
+
+  function renderControls(){
+    var ys = '';
+    data.years.forEach(function(y, i){
+      ys += '<button type="button" data-yi="' + i + '" aria-pressed="' + (i === state.yi) + '">' + esc(y) + '</button>';
+    });
+    $('yearSeg').innerHTML = ys;
+
+    var fs = '<button type="button" data-focus="all" aria-pressed="' + (state.focus === 'all') + '">전체</button>';
+    ORDER.forEach(function(k){
+      fs += '<button type="button" data-focus="' + k + '" aria-pressed="' + (state.focus === k) + '">' + META[k].name + '</button>';
+    });
+    $('focusSeg').innerHTML = fs;
+  }
+
+  function miniBars(r, color){
+    var n = data.years.length;
+    var W = 240, H = 70, top = 6, base = 52;
+    var max = Math.max.apply(null, r.marketSize) || 1;
+    var slot = W / n, bw = Math.min(34, slot * 0.56);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="연도별 시장 규모 막대">';
+    s += '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="#e3e6ea"/>';
+    for(var i = 0; i < n; i++){
+      var h = Math.max(2, (r.marketSize[i] / max) * (base - top));
+      var x = slot * i + (slot - bw) / 2;
+      var on = i === state.yi;
+      s += '<rect x="' + x.toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" fill="' + (on ? color : '#cfd6de') + '"/>';
+      s += '<text x="' + (slot * i + slot / 2).toFixed(1) + '" y="66" text-anchor="middle" font-size="11" fill="' + (on ? '#1c2430' : '#8a94a3') + '" font-weight="' + (on ? 700 : 400) + '">' + esc(data.years[i]) + '</text>';
+    }
+    return s + '</svg>';
+  }
+
+  function renderRegionCards(){
+    var yi = state.yi, html = '';
+    var gSize = data.regions.global.marketSize[yi];
+    ORDER.forEach(function(k){
+      var r = data.regions[k], m = META[k];
+      var size = r.marketSize[yi];
+      var yoyHtml;
+      if(yi > 0 && r.marketSize[yi - 1] > 0){
+        var yoy = (size / r.marketSize[yi - 1] - 1) * 100;
+        yoyHtml = '전년 대비 <b class="' + (yoy < 0 ? 'down' : '') + '">' + (yoy >= 0 ? '+' : '') + fmt(yoy, 0) + '%</b>';
+      }else{
+        yoyHtml = '전년 대비 비교할 이전 연도 없음';
+      }
+      var shareLine = '';
+      if(k !== 'global' && gSize > 0){
+        shareLine = '<div class="share-line">전세계 대비 ' + fmt(size / gSize * 100, 1) + '%</div>';
+      }else if(k === 'global'){
+        shareLine = '<div class="share-line">중국 · 한국을 포함한 합계 기준</div>';
+      }
+      var ai = r.aiShare[yi];
+      html +=
+        '<div class="card region' + (state.focus === k ? ' on' : '') + '">' +
+          '<div class="region-head">' +
+            '<div class="region-name"><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</div>' +
+            '<button type="button" class="link-btn" data-focus="' + k + '">' + (state.focus === k ? '전체 보기' : '상세 보기') + '</button>' +
+          '</div>' +
+          '<div class="big-label">시장 규모 (' + esc(data.years[yi]) + ')</div>' +
+          '<div class="big">' + fmt(size) + '<small>' + esc(data.sizeUnit || '') + '</small></div>' +
+          '<div class="yoy">' + yoyHtml + '</div>' +
+          '<div class="mini">' + miniBars(r, m.color) + '</div>' +
+          '<div class="kv">' +
+            '<div><div class="k">AI 제작 비중</div><div class="v">' + fmt(ai) + '<small>%</small></div>' +
+              '<div class="progress"><i style="width:' + Math.max(0, Math.min(100, ai)) + '%"></i></div></div>' +
+            '<div><div class="k">월간 이용자</div><div class="v">' + fmt(r.mau[yi]) + '<small>' + esc(data.mauUnit || '') + '</small></div></div>' +
+          '</div>' +
+          shareLine +
+        '</div>';
+    });
+    $('regionCards').innerHTML = html;
+    $('regionNote').textContent = esc(data.years[state.yi]) + '년 기준' + (isSample ? ' · 예시 수치' : '');
+  }
+
+  function renderIndexChart(){
+    var n = data.years.length, yi = state.yi;
+    var series = ORDER.map(function(k){
+      var a = data.regions[k].marketSize, b = a[0];
+      return { key: k, vals: a.map(function(v){ return b > 0 ? v / b * 100 : 0; }) };
+    });
+    var maxV = 0;
+    series.forEach(function(s){ s.vals.forEach(function(v){ if(v > maxV) maxV = v; }); });
+    var top = niceMax(maxV);
+    var W = 400, H = 230, L = 40, R = 12, T = 10, B = 26;
+    var pw = W - L - R, ph = H - T - B;
+    function X(i){ return L + (n === 1 ? pw / 2 : pw * i / (n - 1)); }
+    function Y(v){ return T + ph - (v / top) * ph; }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="지역별 시장 규모 성장 지수 선 그래프">';
+    for(var t = 0; t <= 4; t++){
+      var val = top * t / 4, y = Y(val);
+      s += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y.toFixed(1) + '" stroke="#e9ecef"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="#8a94a3">' + fmt(val, 0) + '</text>';
+    }
+    s += '<line x1="' + X(yi).toFixed(1) + '" y1="' + T + '" x2="' + X(yi).toFixed(1) + '" y2="' + (T + ph) + '" stroke="#c5ccd5" stroke-dasharray="3 3"/>';
+    for(var i = 0; i < n; i++){
+      s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="' + (i === yi ? '#1c2430' : '#8a94a3') + '" font-weight="' + (i === yi ? 700 : 400) + '">' + esc(data.years[i]) + '</text>';
+    }
+    series.forEach(function(se){
+      var m = META[se.key];
+      var pts = se.vals.map(function(v, i){ return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ');
+      s += '<polyline points="' + pts + '" fill="none" stroke="' + m.color + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"' + (m.dash ? ' stroke-dasharray="' + m.dash + '"' : '') + '/>';
+      se.vals.forEach(function(v, i){
+        s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (i === yi ? 4.2 : 2.6) + '" fill="' + (i === yi ? m.color : '#fff') + '" stroke="' + m.color + '" stroke-width="1.8"/>';
+      });
+    });
+    s += '</svg>';
+    $('indexChart').innerHTML = s;
+
+    var lg = '';
+    series.forEach(function(se){
+      var m = META[se.key];
+      lg += '<span><svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="' + m.color + '" stroke-width="2.6"' + (m.dash ? ' stroke-dasharray="' + m.dash + '"' : '') + '/></svg>' + m.name + ' <b>' + fmt(se.vals[yi], 0) + '</b></span>';
+    });
+    $('indexLegend').innerHTML = lg;
+    $('indexNote').textContent = esc(data.years[0]) + '년 = 100으로 놓은 지수 · 범례 숫자는 ' + esc(data.years[yi]) + '년 값';
+  }
+
+  function renderAiBars(){
+    var yi = state.yi, html = '';
+    var vals = ORDER.map(function(k){ return data.regions[k].aiShare[yi]; });
+    var max = Math.max(10, niceMax(Math.max.apply(null, vals)));
+    if(max > 100) max = Math.max.apply(null, vals);
+    ORDER.forEach(function(k){
+      var r = data.regions[k], v = r.aiShare[yi];
+      html += '<div class="bar-row"><span class="lbl">' + META[k].name + '</span>' +
+        '<div class="track"><i style="width:' + Math.max(0, Math.min(100, v / max * 100)) + '%"></i></div>' +
+        '<span class="val">' + fmt(v) + '%</span></div>';
+      if(yi > 0){
+        var d = v - r.aiShare[yi - 1];
+        html += '<div class="delta">전년 대비 ' + (d >= 0 ? '+' : '') + fmt(d) + '%p</div>';
+      }
+    });
+    $('aiBars').innerHTML = html;
+    $('aiNote').textContent = esc(data.years[yi]) + '년 · 신규 작품 중 AI를 활용해 제작한 작품의 비중 (막대 눈금 0–' + fmt(max, 0) + '%)';
+  }
+
+  function renderCostBars(){
+    var max = 0;
+    ORDER.forEach(function(k){
+      var c = data.regions[k].cost;
+      max = Math.max(max, c.traditional, c.ai);
+    });
+    if(!(max > 0)) max = 1;
+    var unit = esc(data.costUnit || ''), html = '';
+    ORDER.forEach(function(k){
+      var c = data.regions[k].cost;
+      var save = c.traditional > 0 ? (1 - c.ai / c.traditional) * 100 : null;
+      var saveTxt = save == null ? '' : (save >= 0 ? '약 ' + fmt(save, 0) + '% 낮음' : '약 ' + fmt(-save, 0) + '% 높음');
+      html += '<div class="cost-group">' +
+        '<div class="cost-title">' + META[k].name + '<span>' + saveTxt + '</span></div>' +
+        '<div class="bar-row"><span class="lbl">기존</span><div class="track"><i class="gray" style="width:' + (c.traditional / max * 100) + '%"></i></div><span class="val">' + fmt(c.traditional) + '</span></div>' +
+        '<div class="bar-row"><span class="lbl">AI 활용</span><div class="track"><i style="width:' + (c.ai / max * 100) + '%"></i></div><span class="val">' + fmt(c.ai) + '</span></div>' +
+      '</div>';
+    });
+    $('costBars').innerHTML = html;
+    $('costNote').textContent = '단위: ' + (data.costUnit || '') + ' · 연도 선택과 무관한 최근 기준값';
+  }
+
+  function detailCard(k){
+    var r = data.regions[k], m = META[k];
+    var alphas = [1, 0.74, 0.54, 0.38, 0.26, 0.18, 0.12];
+    var total = r.genres.reduce(function(a, g){ return a + Math.max(0, g.value); }, 0) || 1;
+    var stack = '', glist = '';
+    r.genres.forEach(function(g, i){
+      var col = 'rgba(15,118,110,' + alphas[Math.min(i, alphas.length - 1)] + ')';
+      stack += '<i style="width:' + (Math.max(0, g.value) / total * 100) + '%;background:' + col + '" title="' + esc(g.name) + ' ' + fmt(g.value) + '%"></i>';
+      glist += '<li><span class="sw" style="background:' + col + '"></span>' + esc(g.name) + '<b>' + fmt(g.value) + '%</b></li>';
+    });
+    var pmax = Math.max.apply(null, r.platforms.map(function(p){ return p.share; }).concat([1]));
+    var pf = '';
+    r.platforms.forEach(function(p){
+      var other = String(p.name) === '기타';
+      pf += '<div class="bar-row"><span class="lbl">' + esc(p.name) + '</span>' +
+        '<div class="track"><i class="' + (other ? 'gray' : '') + '" style="width:' + (Math.max(0, p.share) / pmax * 100) + '%"></i></div>' +
+        '<span class="val">' + fmt(p.share) + '%</span></div>';
+    });
+    var cps = (r.checkpoints || []).map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('');
+
+    return '<div class="card detail-card">' +
+      '<h3><span class="dot" style="background:' + m.color + '"></span>' + m.name + '</h3>' +
+      '<div class="blocks">' +
+        '<div class="block"><h4>장르 구성' + (isSample ? ' (예시)' : '') + '</h4>' +
+          (r.genres.length ? '<div class="stack">' + stack + '</div><ul class="glist">' + glist + '</ul>' : '<p class="empty">입력된 장르 데이터가 없습니다.</p>') + '</div>' +
+        '<div class="block pf"><h4>플랫폼 점유' + (isSample ? ' (예시)' : '') + '</h4>' +
+          (r.platforms.length ? pf : '<p class="empty">입력된 플랫폼 데이터가 없습니다.</p>') + '</div>' +
+        '<div class="block"><h4>확인할 항목</h4>' +
+          (cps ? '<ul class="checks">' + cps + '</ul>' : '<p class="empty">적어 둔 항목이 없습니다.</p>') + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderDetail(){
+    var el = $('detail');
+    if(state.focus === 'all'){
+      el.className = 'grid3';
+      el.innerHTML = ORDER.map(detailCard).join('');
+    }else{
+      el.className = 'grid1 single';
+      el.innerHTML = detailCard(state.focus);
+    }
+  }
+
+  function renderAll(){
+    if(state.yi > data.years.length - 1) state.yi = data.years.length - 1;
+    renderHeader();
+    renderControls();
+    renderRegionCards();
+    renderIndexChart();
+    renderAiBars();
+    renderCostBars();
+    renderDetail();
+  }
+
+  function fillEditor(){
+    $('jsonArea').value = JSON.stringify(data, null, 2);
+  }
+
+  /* ───────── 이벤트 ───────── */
+  $('yearSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-yi]');
+    if(!b) return;
+    state.yi = parseInt(b.getAttribute('data-yi'), 10);
+    renderAll();
+  });
+  $('focusSeg').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-focus]');
+    if(!b) return;
+    state.focus = b.getAttribute('data-focus');
+    renderAll();
+  });
+  $('regionCards').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-focus]');
+    if(!b) return;
+    var k = b.getAttribute('data-focus');
+    state.focus = state.focus === k ? 'all' : k;
+    renderAll();
+  });
+
+  $('applyBtn').addEventListener('click', function(){
+    var msg = $('editMsg'), parsed;
+    try{
+      parsed = JSON.parse($('jsonArea').value);
+    }catch(err){
+      msg.className = 'msg err';
+      msg.textContent = 'JSON 형식이 올바르지 않습니다. 쉼표와 따옴표를 확인해 주세요.';
+      return;
+    }
+    var problem = validate(parsed);
+    if(problem){
+      msg.className = 'msg err';
+      msg.textContent = problem;
+      return;
+    }
+    data = parsed;
+    isSample = false;
+    state.yi = data.years.length - 1;
+    var saved = saveStored(data);
+    msg.className = 'msg';
+    msg.textContent = saved ? '적용하고 이 기기에 저장했습니다.' : '적용했습니다. (이 환경에서는 저장되지 않아 새로 열면 사라집니다.)';
+    renderAll();
+  });
+
+  $('resetBtn').addEventListener('click', function(){
+    clearStored();
+    data = clone(SAMPLE);
+    isSample = true;
+    state.yi = data.years.length - 1;
+    fillEditor();
+    var msg = $('editMsg');
+    msg.className = 'msg';
+    msg.textContent = '예시 데이터로 되돌렸습니다.';
+    renderAll();
+  });
+
+  /* ───────── 시작 ───────── */
+  fillEditor();
+  renderAll();
+})();
+</script>
+</body>
+</html>
